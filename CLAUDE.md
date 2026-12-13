@@ -22,7 +22,7 @@ This is a GitHub Action called `setup-php` that sets up PHP environments in GitH
 ### Building and Testing
 - `npm run build` - Compile TypeScript to JavaScript in lib/
 - `npm run test` - Run Jest tests
-- `npm run package` - Bundle `lib/setup-php.js` with ncc for distribution (creates dist/index.js). Run `npm run build` first. The input is explicit because ncc otherwise uses `main` (`dist/index.js`) and re-wraps the existing bundle.
+- `npm run package` - Bundle `lib/setup-php.js` with ncc for distribution (creates dist/index.js). Run `npm run build` first. The input is explicit because ncc otherwise uses `main` (`dist/index.js`) and re-wraps the existing bundle. ncc emits an ESM bundle along with `dist/package.json` (`{"type": "module"}`) and `dist/sourcemap-register.cjs`; commit all of them.
 - `npm run format` - Format code with Prettier
 - `npm run format-check` - Check code formatting
 
@@ -89,6 +89,11 @@ This project follows GitHub Actions conventions:
 - **src/** - TypeScript source files
 - **lib/** - Compiled JavaScript (checked into git)
 - **dist/** - Bundled distribution (checked into git)
+
+The project is ESM (`"type": "module"`, tsconfig `module`/`moduleResolution` `NodeNext`) because `@actions/core` 3.x and the rest of the toolkit are ESM-only:
+- Relative imports need the `.js` extension (e.g. `./installer.js`)
+- `__dirname` is not available; `src/installer.ts` resolves the scripts in `lib/` from `import.meta.url` (it points to `lib/installer.js` or `dist/index.js`, both one level below the repository root)
+- `verbatimModuleSyntax` is enabled, so type-only imports must use `import type`
 - **node_modules/** - Production dependencies only (checked into git, devDependencies pruned by Husky)
 
 ## Testing
@@ -100,7 +105,8 @@ Tests are in `__tests__/run.test.ts` and cover:
 - TypeScript is transformed by `jest-transform.cjs` (Node's native `node:module.stripTypeScriptTypes()`), not ts-jest
   - ts-jest does not support TypeScript 7 (the Go-native compiler has no programmatic API)
   - The transform only strips types; type-checking is done by `npm run build` (tsc)
-  - Tests run as ES modules (`--experimental-vm-modules`), so import `jest` from `@jest/globals`; the build output stays CommonJS
+  - Tests run as ES modules (`--experimental-vm-modules`), so import `jest` from `@jest/globals`
+  - `jest.config.mjs` maps `./foo.js` specifiers to the `.ts` sources
   - Requires Node 22.18+ (the default Node on the Ubuntu runners satisfies this)
   - Strip mode cannot handle enum / namespace / parameter properties; do not use them in src/ or __tests__/
 

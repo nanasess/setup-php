@@ -1,5 +1,5 @@
 import {jest} from '@jest/globals';
-import * as installer from '../src/installer';
+import * as installer from '../src/installer.js';
 
 jest.setTimeout(10000);
 describe('example tests', () => {
