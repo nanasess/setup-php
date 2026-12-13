@@ -1,5 +1,5 @@
 import * as core from '@actions/core';
-import {installPhp} from './installer';
+import {installPhp} from './installer.js';
 
 async function run() {
   try {

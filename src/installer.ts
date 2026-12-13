@@ -1,8 +1,13 @@
 import * as core from '@actions/core';
 import * as exec from '@actions/exec';
 import * as path from 'path';
+import {fileURLToPath} from 'url';
 import * as semver from 'semver';
 import superagent from 'superagent';
+
+// ESM has no __dirname. Resolve the scripts in lib/ relative to this module,
+// which is lib/installer.js (tsc output) or dist/index.js (ncc bundle).
+const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 
 const PHP_RELEASES_URL = 'https://www.php.net/releases/index.php?json=true';
 
@@ -18,13 +23,13 @@ export async function installPhp(version: string): Promise<number> {
     if (!hasPatchVersion(version) && hasAptVersion(version)) {
       core.info(`Installing PHP ${version} via apt`);
       return await exec.exec(
-        path.join(__dirname, '../lib', 'apt-install-php-ubuntu.sh'),
+        path.join(moduleDir, '../lib', 'apt-install-php-ubuntu.sh'),
         [new Number(version).toFixed(1)]
       );
     } else {
       core.info(`Installing PHP ${installVersion} via phpenv`);
       return await exec.exec(
-        path.join(__dirname, '../lib', 'phpenv-install-php-ubuntu.sh'),
+        path.join(moduleDir, '../lib', 'phpenv-install-php-ubuntu.sh'),
         [installVersion]
       );
     }
@@ -32,7 +37,7 @@ export async function installPhp(version: string): Promise<number> {
     return await exec.exec(
       'powershell -File ' +
         path.join(
-          __dirname,
+          moduleDir,
           '../lib',
           'choco-install-php-windows.ps1 -version ' + installVersion
         )

@@ -2,6 +2,7 @@
   "name": "setup-php",
   "version": "4.4.0",
   "private": true,
+  "type": "module",
   "description": "setup php action",
   "main": "dist/index.js",
   "scripts": {
@@ -23,8 +24,8 @@
   "author": "nanasess",
   "license": "MIT",
   "dependencies": {
-    "@actions/core": "^2.0.3",
-    "@actions/exec": "^2.0.0",
+    "@actions/core": "^3.0.1",
+    "@actions/exec": "^3.0.0",
     "semver": "^7.8.6",
     "superagent": "^10.4.2"
   },
