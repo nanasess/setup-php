@@ -9,8 +9,66 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      # workflow で使う action の更新は機械的で個別レビューの価値が薄いため、
+      # 1 PR にまとめて CI 1 回で済ませる。
+      github-actions:
+        patterns:
+          - "*"
+        # major は破壊的変更 (入力の削除, Node ランタイム更新等) を伴うため
+        # グループに混ぜず単独 PR でレビューする。
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "weekly"
+    # 公開直後に乗っ取り・取り下げが判明するパッケージを自動更新で取り込まない
+    # よう、公開から 3 日経った版だけを対象にする (セキュリティ更新には効かない)。
+    cooldown:
+      default-days: 3
+    # グループは上から順に評価され、依存は最初に一致したグループへ入る。
+    # dist/index.js に影響する更新 (runtime / build-toolchain) と、影響しない
+    # 開発専用の更新を分け、dist の再生成が要る PR を見分けやすくする。
+    # major はいずれも単独 PR に落とす (例: ESM 専用になった @actions/core 3,
+    # jest 30 のように、単体で作業が必要になるため)。
+    groups:
+      # 推移依存の脆弱性修正 (lock ファイルだけの更新) が 1 件ずつ PR になると
+      # 数十件に膨らむため、セキュリティ更新は 1 PR にまとめる。
+      security-updates:
+        applies-to: security-updates
+        patterns:
+          - "*"
+      # 本番依存 (@actions/*, semver, superagent) は ncc で dist/index.js に
+      # バンドルされ、本番タグ (@v4 等) の挙動を直接変える。まとめて 1 PR にし、
+      # dist の再生成も 1 回で済ませる。
+      runtime-dependencies:
+        dependency-type: "production"
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      # dev 依存だが出力物 (lib/, dist/index.js) を作る側なので、生成差分の
+      # 確認が要る。テスト用 dev 依存とは分けて単独グループにする。
+      build-toolchain:
+        patterns:
+          - "typescript"
+          - "@vercel/ncc"
+        update-types:
+          - "minor"
+          - "patch"
+      # 残りの dev 依存 (jest 系, @types/*, prettier, husky)。dist には
+      # 含まれないため、まとめて 1 PR で良い。
+      development-dependencies:
+        dependency-type: "development"
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "typescript"
+          - "@vercel/ncc"
+        update-types:
+          - "minor"
+          - "patch"
