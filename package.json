@@ -35,11 +35,11 @@
     "@types/node": "^26.6.12",
     "@types/semver": "^7.8.0",
     "@types/superagent": "^8.1.11",
-    "@vercel/ncc": "^0.45.0",
+    "@vercel/ncc": "^0.45.1",
     "husky": "^9.1.7",
     "jest": "^30.5.2",
     "prettier": "^3.10.2",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "overrides": {
     "glob": "^14.0.9",
